@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#000;--card:#1c1c1e;--card-hover:#2c2c2e;--text:#fff;--text-secondary:#8e8e93;--green:#30d158;--red:#ff453a;--accent:#0a84ff}
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+    .container{max-width:430px;margin:0 auto;padding:20px 16px 40px}
+    .balance-section{text-align:center;padding:40px 0 24px}
+    .balance-label{font-size:14px;color:var(--text-secondary);margin-bottom:8px;font-weight:500}
+    .balance-value{font-size:48px;font-weight:700;letter-spacing:-1.5px;line-height:1.1}
+    .balance-currency{font-size:28px;font-weight:600;vertical-align:super;margin-left:4px}
+    .update-info{font-size:12px;color:var(--text-secondary);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px}
+    .pulse{width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+    @keyframes pulse{0%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}100%{opacity:1;transform:scale(1)}}
+    .section-header{padding:16px 4px 12px}.section-title{font-size:20px;font-weight:600}
+    .assets-card{background:var(--card);border-radius:20px;overflow:hidden}
+    .asset-item{display:flex;align-items:center;padding:16px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}
+    .asset-item:last-child{border-bottom:none}.asset-item:active{background:var(--card-hover)}
+    .asset-icon{width:44px;height:44px;border-radius:50%;object-fit:cover;margin-right:14px;background:#2c2c2e;flex-shrink:0}
+    .asset-info{flex:1;min-width:0}.asset-symbol{font-size:17px;font-weight:600}
+    .asset-price-row{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:4px}
+    .asset-price{color:var(--text-secondary)}.asset-change{font-weight:500}
+    .asset-change.positive{color:var(--green)}.asset-change.negative{color:var(--red)}
+    .asset-right{text-align:right;flex-shrink:0;margin-left:12px}
+    .asset-amount{font-size:16px;font-weight:600;margin-bottom:4px}
+    .asset-value{font-size:14px;color:var(--text-secondary)}
+    .loading{text-align:center;padding:40px;color:var(--text-secondary)}
+    .spinner{width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .ath-card{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:20px;padding:20px;margin-top:20px;border:1px solid rgba(255,255,255,.08)}
+    .ath-title{font-size:14px;color:var(--text-secondary);margin-bottom:8px;font-weight:500}
+    .ath-value{font-size:28px;font-weight:700;color:#30d158;margin-bottom:4px}
+    .ath-sub{font-size:13px;color:var(--text-secondary)}
+    .ath-breakdown{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+    .ath-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary)}
+    .ath-row span:last-child{color:#fff;font-weight:500}
+    .lock-section{margin-top:32px;text-align:center;padding:0 16px}
+    .lock-input-wrap{display:flex;flex-direction:column;gap:12px;max-width:260px;margin:0 auto}
+    .lock-input{width:100%;background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;color:var(--text);font-size:16px;outline:none;text-align:center;letter-spacing:2px;box-sizing:border-box}
+    .lock-input:focus{border-color:var(--accent)}
+    .lock-btn{width:100%;background:var(--accent);border:none;border-radius:14px;padding:14px 20px;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+    .lock-btn:active{opacity:.85}
+    .lock-error{color:var(--red);font-size:13px;margin-top:12px;min-height:20px}
+    .locked-content{display:none}.unlocked .locked-content{display:block}.unlocked .lock-section{display:none}
+    .detail-view{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:100;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .detail-view.open{transform:translateX(0)}
+    .detail-header{position:sticky;top:0;background:rgba(0,0,0,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:10;border-bottom:1px solid rgba(255,255,255,.06)}
+    .back-btn{width:36px;height:36px;border-radius:50%;background:var(--card);border:none;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .back-btn:active{background:var(--card-hover)}
+    .detail-header-title{font-size:17px;font-weight:600;flex:1}
+    .detail-content{max-width:430px;margin:0 auto;padding:20px 16px 40px}
+    .detail-token-header{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+    .detail-icon{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#2c2c2e}
+    .detail-token-info h1{font-size:28px;font-weight:700;margin-bottom:4px}
+    .detail-price{font-size:20px;font-weight:600}
+    .detail-change{font-size:15px;font-weight:500;margin-top:4px}
+    .detail-change.positive{color:var(--green)}.detail-change.negative{color:var(--red)}
+    .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+    .stat-card{background:var(--card);border-radius:16px;padding:16px}
+    .stat-label{font-size:13px;color:var(--text-secondary);margin-bottom:6px}
+    .stat-value{font-size:17px;font-weight:600}
+    .chart-container{background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:20px;height:320px}
+    .chart-container iframe{width:100%;height:100%;border:none}
+    .position-card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:20px}
+    .position-title{font-size:14px;color:var(--text-secondary);margin-bottom:12px;font-weight:500}
+    .position-row{display:flex;justify-content:space-between;margin-bottom:10px;font-size:15px}
+    .position-row:last-child{margin-bottom:0}.position-row span:last-child{font-weight:600}
+    .external-links{display:flex;gap:10px;flex-wrap:wrap}
+    .ext-link{flex:1;min-width:120px;background:var(--card);border-radius:14px;padding:14px;text-align:center;color:var(--text);text-decoration:none;font-size:14px;font-weight:500}
+    .ext-link:active{background:var(--card-hover)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="balance-section">
+      <div class="balance-label">Общий баланс</div>
+      <div class="balance-value" id="total-balance">—<span class="balance-currency">₽</span></div>
+      <div class="update-info"><span class="pulse"></span><span id="last-update">Обновление...</span></div>
+    </div>
+    <div class="lock-section" id="lock-section">
+      <div class="lock-input-wrap">
+        <input type="password" class="lock-input" id="password-input" placeholder="Пароль" autocomplete="off">
+        <button class="lock-btn" id="unlock-btn">Открыть</button>
+      </div>
+      <div class="lock-error" id="lock-error"></div>
+    </div>
+    <div class="locked-content" id="locked-content">
+      <div class="section-header"><div class="section-title">Крипто</div></div>
+      <div class="assets-card" id="assets-list"><div class="loading"><div class="spinner"></div>Загрузка...</div></div>
+      <div class="ath-card">
+        <div class="ath-title">Если все вырастут до ATH</div>
+        <div class="ath-value" id="ath-total">—</div>
+        <div class="ath-sub" id="ath-sub">потенциальный максимум</div>
+        <div class="ath-breakdown" id="ath-breakdown"></div>
+      </div>
+    </div>
+  </div>
+  <div class="detail-view" id="detail-view">
+    <div class="detail-header">
+      <button class="back-btn" id="back-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="detail-header-title" id="detail-title">Токен</div>
+    </div>
+    <div class="detail-content" id="detail-content"></div>
+  </div>
+<script>
+const _m="I0xJMBBXcBs+XTsaZyo+f01NKSFWKCYIQFA/aXQnE00AX1gceR8WUhdSMjRZCglLSUACPxBBcBsVFVFxA11hDE1KR3FJTzEbQhdJFGMsJlUvcS8pdStiVSBaXWZLWSlDOwZcJmsmFAA5BwwkRT07dAsGDB5BIA9mNng/cx5NclRaDUtkAl1gCUhKR3FJTzEbQhdJFGMsGgENYA9mdy8hShVHOAZTPzRfJ35GaWBVfWEwQANiVR4echBORgRACSJpG2IEcx5NclRaDUtgAl1gCUgHFn0SFnJYWg1Lc3c8E0woWltgegE0UBxCOmQHFTF7PmhaOlM6D245YhJkdiU1QEBEHiBIOA90OX0kAxBBcBsVFVFxB11gCQUbSyoQDHIDWBUuAHEbKHMBAw4WCgUpcTpxGAsFCDVpAEU5Imc8A389aAEhQhkCeCF1BjJ1MhR2P2RJfRJPPRtCF15hAl1gCUhKNg==";
+const _e="i8Tz67Sd6pjzs6fWv6D8n/LLqO+y0L2g6p/yiYbLnp39ovLRsdW0oOqf87On1r6Yhe272r+g/J/y2bztpdGloOqf4Yjgt+WT8aC53L/W87jwnbn2pM+jgv6ts9u/rLTaqMuy8LXav+eikbPXvK2z0qKtudKx37Tx/+u/0LfwmvCc6ISNu9ugiraHpuu0y7m/4Y3onrnnudi59u2O4oD386Xeveukxu2B4aS20KPvscvt2aT2v539ovLetNyj56PM87jwnZbSgcmF+L/E5cWSyLXHpo7p5YSHlvKS9qjX4s+bzZbTvueJ2rrlic3hz7js8pPxoLPXsdG/oOqf8/G/07HWsKD8n/PjpNfygvGy/o/ns+iT8Jq156jMsvC12r7do6Dqn/PqpMugy+ut/9u0+qPcot207LXN/+G/0v/Lvu6x0bCtltWA84TFvvnk+JLPtP2ns+jYhbqW9ZPMqerj8prwltS/3Yjnu9iI8OHIudbz//yfqqC52/KC8aC+0KWg/J/yy6jvstC9oOqf8vae1vKT8aC+3r3d87jwnZ/tpNy/0b+g/J/z473QpdaloOqf5LLgj+CI/aLy1rLtvp3qmPPqpMuh8eqQ/9u+676SuO+x2LXL/+G/1r/ltdy71//hv9L+4b/Wvsv+673etuejkOOL5bfjkL3joti1l6PEveu5xrn7j4zhsqiL4bL+1aDf867wnbDmtM21y6Kg6p/zx4H+ptSGxJTHlsTi04jV57Wpi6j4k47nz4jJlIaQsrfKp+i6z6OOts2j8o/nn82Enf2i8ty42bjs8oXxoKTQvpr9ovLeperyhfCI/7Lih+K0/J/y3LT6o9yj57XRtcrzuPCdufakz6OC/q202qnxs8213b/nopGy7b2QpNe/rZXukPS86Jb8qcWWjb3avYnnweX7qvzgtafmm/zow+DYpPWA1J3L4OWfzJzdj/Gf7POu8J2y7bnRt92y6b+d66Ly0b/Msu250fP//J+rmrjm8oXxoLjSo8yjoPyf8/Gp0rLXvaDqn/PKneyE6vOu8J2/473a8oLxoJjevPGk2qKYmu293bD28pPwmrDvv8q/9vKF8InhsuCP4bL8n/LRsu2+neui8tekzKHx6pD+4b/WvpW477HYtPH+3L/Rv+W13Lrt/ty/1f7hv9a/8f/Wvdm256OQ4rvhj+KXveOi2LStuN69y6XnopKj573Qpt2z5f3Po+em1rXP//K+2POu8J2x3LXwtcyioOqf8v2Aw5qHpNW0iJX6oPG9z4LVse203o7L/YeDuv3nmM+5sbfMn8m4xv3to+ai77LXv538mPPhuN647PKF8Jql7b6d/aLy3qTQ87jwj/+y4IjiiuOu8J2156jMs8q0577ao6Dqn/LQpfagzOut/9u1wKLhotq07LXN/tu+7//Lvuz/+oH5m7ql6LW1lf2hy7zyg+iw0LTZj/H8uoKH/NqYyLiLtvGe9Ln7/eqi3KPSs+q+oPyf8tu+677YtOG70PKC8aC43rzxpNqilbrtvd2w9vLC/JiqoLnb87jwnb3Zu+2inf2i8syp1bPtvJ3rovLykfKe0PKT8aC+3r3d87jwnZzjutCimv2i8t687aXRpJrrouWP4bL8n/LRsu2+neui8tekzKHx6pD+8eKRs9e47L3eo+m1y7PZoayz0Lyto8uxzLjh/9a85f/cv9G/8f+N4bKojeCI/rHjjum6/s++3/Ou8J2w5rTNtcuioOqf88eB/KXovLLh973mudul6eS3qN6TxI+Ou9mG3Yf+hPvl+5jdqLqjyqD4heCd+ZvNgp39ovLcuNm47PKF8aCk0L6a/aLy3qXq8oXwif+w6ZPxoLTaqMuy8LXav+eineqY8+qky6Hx6pD/3LT6o9yj57XRtcr/4b/S/va/0f/9gMGl77yy4fe83Ljmpe7kt6jekv6Os7veht2H/oXB5MaY2qi6o8qhwoTdnf6bzYKd/Jjz4b/Wv+W13LvX87jwnbzjutCimqyu8MTz67Sd6pjz5r/YoqD8n/LLqO+y0L2g6p/y/J7Fg539ovLRsdW0oOqf88a/2KOa/aLy3rztpdGkmuui5Y/hsuCP4JTxoLncvuzyhfCaufakz6K4/5Cz17js/da847fao5ay7bnRtuez1L+Wsu29kLLtudGjl7jvsdi08f+M6Y7ou//TsPC32v/cvuWj4L3tt9CPiuGyqI3hsv7Pvt/zrvCdsOa0zbXLoqDqn/PHgfymwJv75NqWurjGmPqX8YqItOeAx6LqoteB7JfHj9WgyKXQkeaT77P4j/yexYOd/aLy3LjZuOzyhfGgpNC+mv2i8t6l6vKF8Ij/suCO57Hjk/CateeozLLwtdq+3aOg6p/z6qTLoMvrrf/btPqj3KLdtOy1zf/hv9L/zL7s//qAwabHmsHl55eHufuY/ZbLi7W12oH6ou2j7YDRlvqO6KDPpOqQ25LSssWP+5//gqD8n/Phv9a+37Thu9DzuPCdtNe28f2N8/+N";
+function _x(s,k){try{const r=Uint8Array.from(atob(s),c=>c.charCodeAt(0));const key=new TextEncoder().encode(k.repeat(Math.ceil(r.length/k.length)).slice(0,r.length));const o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r[i]^key[i];return JSON.parse(new TextDecoder().decode(o))}catch(e){return null}}
+const MIN=_x(_m,"x7kQ2mP9")||[];
+let P=null,R=83.4,pr={},pd={},pT=0,pV={},u=false;
+function fmt(n,d=2){if(n==null||isNaN(n))return'—';return n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function fpr(u){if(!u)return'—';const r=u*R;if(r<.01)return fmt(r,6)+' ₽';if(r<1)return fmt(r,4)+' ₽';return fmt(r,2)+' ₽'}
+function fcm(n){if(!n)return'—';if(n>=1e9)return(n/1e9).toFixed(2)+'B';if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return fmt(n,0)}
+function anim(el,s,e,dur=700,dec=2,suf=''){if(!el)return;const t0=performance.now(),d=e-s;(function up(now){const p=Math.min((now-t0)/dur,1),v=s+d*(1-Math.pow(1-p,3));el.innerHTML=fmt(v,dec)+suf;if(p<1)requestAnimationFrame(up);else el.innerHTML=fmt(e,dec)+suf})(t0)}
+async function sf(url){try{const r=await fetch(url,{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}return null}
+async function getRub(){const d=await sf('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub');if(d?.tether?.rub){R=d.tether.rub;return}const d2=await sf('https://open.er-api.com/v6/latest/USD');if(d2?.rates?.RUB)R=d2.rates.RUB}
+async function getPrice(addr){const d=await sf('https://api.dexscreener.com/latest/dex/tokens/'+addr);if(d?.pairs?.length){const p=d.pairs.sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];return{usd:+p.priceUsd||null,change:p.priceChange?.h24??null,volume24h:p.volume?.h24,liquidity:p.liquidity?.usd,fdv:p.fdv,mcap:p.marketCap}}return null}
+async function load(){
+  const results=await Promise.all(MIN.map(async x=>({a:x.a,m:x.m,data:await getPrice(x.a)})));
+  let total=0,loaded=0;
+  results.forEach(({a,m,data})=>{if(data?.usd){total+=data.usd*m*R;loaded++;pr[a]=data;pd[a]=data}});
+  const el=document.getElementById('total-balance');
+  const start=pT||total;pT=total;
+  if(Math.abs(start-total)>.01)anim(el,start,total,800,2,'<span class="balance-currency">₽</span>');
+  else el.innerHTML=fmt(total,2)+'<span class="balance-currency">₽</span>';
+  const now=new Date();
+  document.getElementById('last-update').textContent=`Обновлено ${now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})} · ${loaded}/${MIN.length}`;
+  if(u&&P)renderFull();
+}
+function renderFull(){
+  if(!P)return;
+  let html='';
+  P.forEach(a=>{
+    const p=pr[a.address]||{};
+    const v=(p.usd||0)*a.amount*R,ch=p.change;
+    const cls=ch>0?'positive':ch<0?'negative':'',sgn=ch>0?'+':'',cstr=ch!=null?`${sgn}${Number(ch).toFixed(2)} %`:'—';
+    html+=`<div class="asset-item" data-id="${a.id}"><img class="asset-icon" src="${a.icon}" alt="" onerror="this.style.display='none'"><div class="asset-info"><div class="asset-symbol">${a.symbol}</div><div class="asset-price-row"><span class="asset-price">${p.usd?fpr(p.usd):'—'}</span><span class="asset-change ${cls}">${cstr}</span></div></div><div class="asset-right"><div class="asset-amount">${fmt(a.amount,0)}</div><div class="asset-value" data-v="${v}">${fmt(v,2)} ₽</div></div></div>`;
+  });
+  document.getElementById('assets-list').innerHTML=html;
+  document.querySelectorAll('.asset-item').forEach(el=>el.addEventListener('click',()=>openDetail(el.dataset.id)));
+  P.forEach(a=>{const e=document.querySelector('.asset-item[data-id="'+a.id+'"] .asset-value');if(!e)return;const nv=+e.dataset.v||0,ov=pV[a.id]??nv;pV[a.id]=nv;if(Math.abs(ov-nv)>.01)anim(e,ov,nv,700,2,' ₽')});
+  updateAth();
+}
+function updateAth(){
+  if(!P)return;let t=0,b='';
+  P.forEach(a=>{const v=a.amount*a.ath*R;t+=a.amount*a.ath;b+=`<div class="ath-row"><span>${a.symbol} → $${a.ath}</span><span>~${fmt(v,0)} ₽</span></div>`});
+  document.getElementById('ath-total').textContent='~ '+fmt(t*R,0)+' ₽';
+  document.getElementById('ath-sub').textContent=`≈ $${fmt(t,0)} · потенциальный максимум`;
+  document.getElementById('ath-breakdown').innerHTML=b;
+}
+function tryUnlock(){
+  const inp=document.getElementById('password-input'),err=document.getElementById('lock-error');
+  const data=_x(_e,inp.value.trim());
+  if(data){P=data;u=true;document.body.classList.add('unlocked');err.textContent='';inp.value='';renderFull()}
+  else{err.textContent='Неверный пароль';inp.value='';inp.focus()}
+}
+document.getElementById('unlock-btn').onclick=tryUnlock;
+document.getElementById('password-input').onkeydown=e=>{if(e.key==='Enter')tryUnlock()};
+function openDetail(id){
+  if(!u||!P)return;const a=P.find(x=>x.id===id);if(!a)return;
+  const p=pr[a.address]||{},d=pd[a.address]||{};
+  const vu=(p.usd||0)*a.amount,vr=vu*R,ch=p.change;
+  const cls=ch>0?'positive':ch<0?'negative':'',sgn=ch>0?'+':'',cstr=ch!=null?`${sgn}${Number(ch).toFixed(2)}%`:'—';
+  document.getElementById('detail-title').textContent=a.symbol;
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-token-header"><img class="detail-icon" src="${a.icon}" onerror="this.style.display='none'"><div class="detail-token-info"><h1>${a.symbol}</h1><div class="detail-price">${p.usd?fpr(p.usd):'—'}</div><div class="detail-change ${cls}">${cstr} за 24ч</div></div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Цена USD</div><div class="stat-value">${p.usd?'$'+(p.usd<.01?p.usd.toFixed(6):p.usd.toFixed(4)):'—'}</div></div>
+      <div class="stat-card"><div class="stat-label">Изменение 24ч</div><div class="stat-value ${cls}">${cstr}</div></div>
+      <div class="stat-card"><div class="stat-label">Объём 24ч</div><div class="stat-value">${d.volume24h?'$'+fcm(d.volume24h):'—'}</div></div>
+      <div class="stat-card"><div class="stat-label">Ликвидность</div><div class="stat-value">${d.liquidity?'$'+fcm(d.liquidity):'—'}</div></div>
+      <div class="stat-card"><div class="stat-label">Market Cap</div><div class="stat-value">${d.mcap?'$'+fcm(d.mcap):(d.fdv?'$'+fcm(d.fdv)+' FDV':'—')}</div></div>
+      <div class="stat-card"><div class="stat-label">ATH</div><div class="stat-value">$${a.ath<.01?a.ath.toFixed(5):a.ath.toFixed(4)}</div></div>
+    </div>
+    <div class="chart-container"><iframe src="${a.dexscreener}?embed=1&theme=dark&trades=0&info=0" allowfullscreen loading="lazy"></iframe></div>
+    <div class="position-card"><div class="position-title">Твоя позиция</div>
+      <div class="position-row"><span>Количество</span><span>${fmt(a.amount,0)} ${a.symbol}</span></div>
+      <div class="position-row"><span>Стоимость</span><span>${fmt(vr,2)} ₽</span></div>
+      <div class="position-row"><span>В USD</span><span>$${fmt(vu,2)}</span></div>
+      <div class="position-row"><span>До ATH</span><span>×${p.usd?fmt(a.ath/p.usd,1):'—'}</span></div>
+    </div>
+    <div class="external-links"><a class="ext-link" href="${a.dexscreener}" target="_blank" rel="noopener">DexScreener</a>${a.coingecko?`<a class="ext-link" href="https://www.coingecko.com/en/coins/${a.coingecko}" target="_blank" rel="noopener">CoinGecko</a>`:''}</div>`;
+  document.getElementById('detail-view').classList.add('open');document.body.style.overflow='hidden';
+}
+function closeDetail(){document.getElementById('detail-view').classList.remove('open');document.body.style.overflow=''}
+document.getElementById('back-btn').onclick=closeDetail;
+let tsx=0;document.getElementById('detail-view').addEventListener('touchstart',e=>tsx=e.touches[0].clientX,{passive:true});
+document.getElementById('detail-view').addEventListener('touchend',e=>{if(e.changedTouches[0].clientX-tsx>80)closeDetail()},{passive:true});
+(async()=>{await getRub();await load()})();
+setInterval(load,10000);
+</script>
+</body>
+</html>
